@@ -6,44 +6,52 @@
 <title>Đồ Nghề Số: công cụ trực tuyến miễn phí</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1fa;--card:#fff;--ink:#141a33;--mut:#5c6482;--line:#d9deef;--pri:#3340d6;color-scheme:light}
-[data-t=dark]{--bg:#0d1022;--card:#171b33;--ink:#eef0ff;--mut:#a3a9c8;--line:#2b3155;--pri:#7f8bff;color-scheme:dark}
-*{box-sizing:border-box;margin:0}body{font:15px/1.6 'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-.w{max-width:1040px;margin:auto;padding:0 18px}
-header .w{display:flex;justify-content:space-between;align-items:center;padding-block:16px}
-.logo{font-weight:800;font-size:19px}
-button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px}
-button{cursor:pointer;font-weight:500}.go{background:var(--pri);border-color:var(--pri);color:#fff}
-:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-h1{font-size:clamp(30px,6vw,54px);line-height:1.15;font-weight:800;letter-spacing:-.02em;max-width:15ch;margin:26px 0 18px}
-#q{width:100%;max-width:520px;padding:15px 18px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:28px 0}
-.tile{text-align:left;color:#fff;border:0;border-radius:20px;padding:20px;min-height:150px;background:var(--c);display:flex;flex-direction:column;justify-content:space-between}
-.tile:hover{filter:brightness(1.1)}.tile b{font-size:19px;display:block}.tile i{font-style:normal;font-size:30px}
-#panel{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:20px;padding:22px;margin:8px 0 30px;scroll-margin:12px}
-#panel[hidden]{display:none}.row{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0;align-items:end}
-label{display:grid;gap:4px;font-size:13px;color:var(--mut);flex:1;min-width:150px}label>*{color:var(--ink);font-size:15px;width:100%}
-.drop{border:2px dashed var(--line);border-radius:16px;padding:30px;text-align:center}.drop.on{border-color:var(--c)}
-.big{font-size:34px;font-weight:800}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid var(--line)}td+td{text-align:right}
-canvas,.prev{max-width:100%;border-radius:12px}.prev{max-height:340px;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0/20px 20px}
+:root{--bg:#f3f5fc;--card:#fff;--ink:#141a33;--mut:#5c6482;--line:#dfe3f3;--pri:#3d46e0;color-scheme:light}
+[data-t=dark]{--bg:#0c0f20;--card:#171b33;--ink:#eef0ff;--mut:#a3a9c8;--line:#2b3155;--pri:#6b77ff;color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{font:15px/1.55 'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink)}body.lock{overflow:hidden}
+.w{max-width:1080px;margin:auto;padding:0 16px}
+button,input,select,textarea,.pick{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 14px;font-size:16px}
+button,.pick{cursor:pointer;font-weight:700}.go{background:var(--pri);border-color:var(--pri);color:#fff;width:100%;max-width:340px}
+:focus-visible{outline:3px solid #ffb02e;outline-offset:2px}
+.hero{background:radial-gradient(600px 300px at 90% 0,#8b5cf6aa,transparent),linear-gradient(135deg,#171c5c,#3d46e0);color:#fff;border-radius:0 0 28px 28px;padding:12px 0 26px}
+.top{display:flex;justify-content:space-between;align-items:center}.logo{font-weight:800;font-size:18px}
+#theme{background:#ffffff22;border:0;color:#fff;padding:7px 12px}
+h1{font-size:clamp(25px,4vw,40px);line-height:1.2;font-weight:800;margin:18px 0 16px}
+.find{display:flex;gap:10px;flex-wrap:wrap}#q{flex:1 1 260px;color:#141a33;background:#fff;border:0}
+.pick{background:#ffb02e;border:0;color:#241500;text-align:center;flex:0 1 auto}
+@media(max-width:560px){.find{flex-direction:column}#q{flex:none;width:100%}}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;position:sticky;top:0;background:var(--bg);z-index:2}
+#chips button{white-space:nowrap;border-radius:99px;padding:7px 16px;font-size:14px}#chips .on{background:var(--ink);color:var(--bg)}
+#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 24px}
+@media(min-width:760px){#grid{grid-template-columns:repeat(3,1fr);gap:16px}}
+.tile{text-align:left;padding:15px;border-radius:20px;display:flex;flex-direction:column;gap:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,var(--card)),var(--card) 70%);transition:transform .15s,border-color .15s}
+.tile:hover{border-color:var(--c);transform:translateY(-3px)}.tile:active{transform:scale(.97)}
+.ic{width:46px;height:46px;border-radius:14px;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}
+.ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tile b{display:block;font-size:15px;line-height:1.35}.tile small{display:block;color:var(--mut);font-weight:400;font-size:13px;margin-top:4px}
+#panel{position:fixed;inset:0;z-index:10;overflow:auto;background:var(--card);padding:0 18px calc(30px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+@media(min-width:760px){#panel{inset:6vh auto auto 50%;transform:translateX(-50%);width:720px;max-height:88vh;border-radius:24px;box-shadow:0 0 0 100vmax #090c22b3}}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:var(--card);padding:14px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.head h2{display:flex;gap:10px;align-items:center;font-size:17px;line-height:1.3}.head button{padding:7px 14px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0;align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--mut);flex:1;min-width:180px}label>*{color:var(--ink);width:100%}
+textarea{width:100%;min-height:200px}
+.drop{border:2px dashed var(--c);background:color-mix(in srgb,var(--c) 7%,transparent);border-radius:18px;padding:30px 14px;text-align:center}.drop input{max-width:100%;margin-top:10px}.drop.on{border-style:solid}
+#out{margin-top:16px;text-align:center}#out p{margin:8px 0}
+.big{font-size:32px;font-weight:800;color:var(--pri);overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}td{padding:9px 0;border-bottom:1px solid var(--line)}td+td{text-align:right;font-weight:700}
+canvas,.prev{max-width:100%;border-radius:12px;margin:auto}.prev{max-height:320px;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0/20px 20px}
+input[type=color]{height:48px;padding:5px}
 footer{color:var(--mut);font-size:13px;padding-bottom:30px}
-body{background:radial-gradient(900px 420px at 85% -80px,#7f8bff38,transparent),var(--bg);min-height:100vh}
-.tile{box-shadow:0 10px 24px -14px var(--c);background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 72%,#000));transition:transform .15s}
-.tile:hover{transform:translateY(-3px)}.tile i{background:#ffffff26;border-radius:14px;width:52px;height:52px;display:grid;place-items:center;margin-bottom:14px}
-.head{display:flex;justify-content:space-between;gap:12px;align-items:start}[hidden]{display:none!important}
-#panel{box-shadow:0 20px 50px -30px #141a3366}.big{color:var(--pri);font-variant-numeric:tabular-nums}td{font-variant-numeric:tabular-nums}
-input[type=color]{height:48px;padding:5px}input[type=file]{max-width:100%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="w"><span class="logo">🧰 Đồ Nghề Số</span><button id="theme" aria-label="Đổi giao diện sáng tối">🌓</button></div></header>
-<main class="w">
-<h1>Việc lặt vặt trên máy, làm xong ngay tại đây</h1>
-<input id="q" type="search" placeholder="Tìm công cụ: pdf, ảnh, lương, bmi…" aria-label="Tìm công cụ">
-<div id="grid"></div>
-<section id="panel" hidden aria-live="polite"></section>
-</main>
+<header class="hero"><div class="w"><div class="top"><span class="logo">🧰 Đồ Nghề Số</span><button id="theme" aria-label="Đổi giao diện sáng tối">🌓</button></div>
+<h1>Bạn cần làm gì hôm nay?</h1>
+<div class="find"><input id="q" type="search" placeholder="Tìm: pdf, ảnh, lương, vay…" aria-label="Tìm công cụ">
+<label class="pick" style="display:block;min-width:0;color:#241500">Chọn ảnh hoặc PDF<input id="any" type="file" accept=".pdf,image/*" hidden></label></div></div></header>
+<main class="w"><nav id="chips" aria-label="Nhóm công cụ"></nav><div id="grid"></div><section id="panel" role="dialog" aria-modal="true" hidden></section></main>
 <footer class="w">Miễn phí, không cần đăng nhập. Tệp của bạn được xử lý trên máy, không tải lên máy chủ.</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -101,17 +109,36 @@ const tools=[
  say(`<p>Thực nhận mỗi tháng</p><p class="big">${vnd(g-bh-tax)}</p><table>${[['Lương gross',g],['BHXH (8%)',xh],['BHYT (1,5%)',yt],['BHTN (1%)',un],['Giảm trừ gia cảnh',15500000+6200000*np],['Thu nhập tính thuế',tn],['Thuế TNCN',tax]].map(x=>`<tr><td>${x[0]}<td>${vnd(x[1])}`).join('')}</table><p><small>Ước tính cho cá nhân cư trú, chưa tính phụ cấp miễn thuế và các khoản giảm trừ khác. Mức trần bảo hiểm áp dụng từ 1/7/2026.</small></p>`)};$('#panel').oninput=e=>{if(e.target.classList.contains('money')){const d=e.target.value.replace(/\D/g,'').slice(0,12);e.target.value=d?(+d).toLocaleString('vi-VN'):''}calc()};calc()}},
 {n:'Tính BMI',d:'Theo ngưỡng cho người châu Á',i:'⚖️',c:'#1565b0',h:`<div class="row">${field('Chiều cao (cm)',num('cm',168))}${field('Cân nặng (kg)',num('kg',60))}</div>`,init(){const calc=()=>{
  const m=$('#cm').value/100,b=$('#kg').value/m/m;if(!(b>0&&isFinite(b)))return say('Nhập chiều cao và cân nặng.');const r=+b.toFixed(1);
- say(`<p class="big">${r}</p><p>${r<18.5?'Thiếu cân':r<23?'Bình thường':r<25?'Thừa cân':'Béo phì'}. Cân nặng trong mức bình thường với chiều cao này: ${(18.5*m*m).toFixed(1)} đến ${(22.9*m*m).toFixed(1)} kg. BMI chỉ để tham khảo, áp dụng cho người trưởng thành.</p>`)};$('#panel').oninput=calc;calc()}}
+ say(`<p class="big">${r}</p><p>${r<18.5?'Thiếu cân':r<23?'Bình thường':r<25?'Thừa cân':'Béo phì'}. Cân nặng trong mức bình thường với chiều cao này: ${(18.5*m*m).toFixed(1)} đến ${(22.9*m*m).toFixed(1)} kg. BMI chỉ để tham khảo, áp dụng cho người trưởng thành.</p>`)};$('#panel').oninput=calc;calc()}},
+{n:'Tính lãi vay',d:'Dư nợ giảm dần hoặc trả đều',c:'#c2255c',h:`<div class="row">${field('Số tiền vay (đ)','<input id="va" class="money" inputmode="numeric" value="500.000.000">')}${field('Lãi suất %/năm',num('ls',9))}${field('Số tháng',num('th',120))}${field('Cách trả',sel('kv',[['giam','Dư nợ giảm dần'],['deu','Trả đều hàng tháng']]))}</div>`,init(){const calc=()=>{
+ const P=+$('#va').value.replace(/\D/g,''),r=$('#ls').value/1200,n=Math.floor(+$('#th').value);if(!(P>0&&r>=0&&n>0&&n<=600))return say('Nhập số tiền, lãi suất và số tháng (tối đa 600).');
+ const deu=$('#kv').value==='deu',m=deu?(r?P*r/(1-(1+r)**-n):P/n):P/n+P*r,lai=deu?m*n-P:P*r*(n+1)/2;
+ say(`<p>${deu?'Trả mỗi tháng':'Tháng đầu phải trả'}</p><p class="big">${vnd(m)}</p><table><tr><td>Tổng tiền lãi<td>${vnd(lai)}<tr><td>Tổng gốc và lãi<td>${vnd(P+lai)}</table><p><small>Giả định lãi suất không đổi, chưa gồm phí.</small></p>`)};
+ $('#panel').oninput=e=>{if(e.target.id==='va'){const d=e.target.value.replace(/\D/g,'').slice(0,13);e.target.value=d?(+d).toLocaleString('vi-VN'):''}calc()};calc()}},
+{n:'Tạo mật khẩu mạnh',d:'Ngẫu nhiên, tạo ngay trên máy',c:'#0c7c8c',h:`<div class="row">${field('Độ dài (8 đến 64)',num('dd',16))}</div><button class="go" id="mk">Tạo mật khẩu mới</button>`,init(){const make=()=>{
+ const a='abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%&*?',n=Math.min(64,Math.max(8,+$('#dd').value||16)),lim=256-256%a.length;let v='';
+ while(v.length<n){const x=crypto.getRandomValues(new Uint8Array(1))[0];if(x<lim)v+=a[x%a.length]}
+ say(`<p class="big" style="font-size:22px">${v.replace(/&/g,'&amp;')}</p><button id="cp">Sao chép</button>`);$('#cp').onclick=e=>navigator.clipboard.writeText(v).then(()=>e.target.textContent='Đã sao chép',()=>e.target.textContent='Hãy giữ vào mật khẩu để chép')};$('#mk').onclick=make;make()}},
+{n:'Đếm chữ',d:'Số từ, ký tự, dòng',c:'#4b5a8a',h:`<textarea id="tx" placeholder="Dán đoạn văn vào đây" aria-label="Văn bản"></textarea>`,init(){const calc=()=>{const v=$('#tx').value;
+ say(`<table><tr><td>Số từ<td>${(v.trim().match(/\S+/g)||[]).length}<tr><td>Ký tự<td>${[...v.normalize()].length}<tr><td>Dòng<td>${v?v.split('\n').length:0}</table>`)};$('#panel').oninput=calc;calc()}}
 ];
+const icons=['M6 2h8l5 5v15H6zM14 2v5h5M9 13h7M9 17h5','M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6M8 8h.01','M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4 8 16M14 14l6 6M8 8l4 4','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v7h-7','M3 6h18v12H3zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 9v.01M18 15v.01','M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z','M3 10l9-7 9 7M5 9v11h14V9M9 20v-6h6v6','M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4','M4 6h16M4 10h16M4 14h10M4 18h7'];
+const cats=['Tệp','Ảnh','Ảnh','Tiện ích','Tính toán','Tính toán','Tính toán','Tiện ích','Tiện ích'];
+tools.forEach((t,k)=>{t.i=`<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg></span>`;t.g=cats[k]});
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
-function show(t){const p=$('#panel');p.oninput=null;p.hidden=false;p.style.setProperty('--c',t.c);p.onchange=null;p.innerHTML=`<div class="head"><h2>${t.i} ${t.n}</h2><button id="x">Đóng</button></div>${t.h}<div id="out"></div>`;t.init();$('#x').onclick=()=>location.hash='';p.scrollIntoView({behavior:'smooth'})}
-function grid(){const k=plain($('#q').value);$('#grid').innerHTML='';const list=tools.filter(t=>plain(t.n+' '+t.d).includes(k));
-for(const t of list){const b=document.createElement('button');b.className='tile';b.style.setProperty('--c',t.c);b.innerHTML=`<i>${t.i}</i><span><b>${t.n}</b>${t.d}</span>`;b.onclick=()=>location.hash===`#cc${tools.indexOf(t)}`?show(t):location.hash=`cc${tools.indexOf(t)}`;$('#grid').append(b)}
+function show(t){const p=$('#panel');p.oninput=null;p.hidden=false;document.body.classList.add('lock');p.style.setProperty('--c',t.c);p.onchange=null;p.innerHTML=`<div class="head"><h2>${t.i} ${t.n}</h2><button id="x">Đóng</button></div>${t.h}<div id="out"></div>`;t.init();$('#x').onclick=()=>location.hash='';p.scrollTop=0}
+let cat='Tất cả';
+function chips(){$('#chips').innerHTML='';for(const c of ['Tất cả','Tệp','Ảnh','Tính toán','Tiện ích']){const b=document.createElement('button');b.textContent=c;if(c===cat)b.className='on';b.onclick=()=>{cat=c;chips();grid()};$('#chips').append(b)}}
+function grid(){const k=plain($('#q').value);$('#grid').innerHTML='';const list=tools.filter(t=>(cat==='Tất cả'||t.g===cat)&&plain(t.n+' '+t.d).includes(k));
+for(const t of list){const b=document.createElement('button');b.className='tile';b.style.setProperty('--c',t.c);b.innerHTML=`${t.i}<span><b>${t.n}</b><small>${t.d}</small></span>`;b.onclick=()=>location.hash===`#cc${tools.indexOf(t)}`?show(t):location.hash=`cc${tools.indexOf(t)}`;$('#grid').append(b)}
 if(!list.length)$('#grid').textContent='Chưa có công cụ này. Thử từ khoá khác.'}
-$('#q').oninput=grid;grid();
+$('#q').oninput=grid;chips();grid();
 $('#q').onkeydown=e=>{if(e.key==='Enter')$('#grid button')?.click()};
-const route=()=>{const t=tools[location.hash.slice(3)];t?show(t):($('#panel').hidden=true,$('#panel').innerHTML='')};onhashchange=route;route();
+const route=()=>{const t=tools[location.hash.slice(3)];t?show(t):($('#panel').hidden=true,document.body.classList.remove('lock'),$('#panel').innerHTML='')};onhashchange=route;route();
 ondragover=ondrop=e=>e.preventDefault();
+onkeydown=e=>{if(e.key==='Escape'&&!$('#panel').hidden)location.hash=''};
+$('#any').onchange=e=>{const f=e.target.files[0];if(!f)return;const k=/pdf$/i.test(f.name)?0:1;history.replaceState(null,'','#cc'+k);show(tools[k]);
+const d=new DataTransfer();d.items.add(f);$('#file').files=d.files;$('#file').onchange({target:$('#file')});e.target.value=''};
 const root=document.documentElement;let saved;try{saved=localStorage.getItem('t')}catch{}
 if(saved?saved==='dark':matchMedia('(prefers-color-scheme:dark)').matches)root.dataset.t='dark';
 $('#theme').onclick=()=>{root.dataset.t=root.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('t',root.dataset.t)}catch{}};
