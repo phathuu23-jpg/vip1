@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+<title>Đồ Nghề Số: công cụ trực tuyến miễn phí</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1fa;--card:#fff;--ink:#141a33;--mut:#5c6482;--line:#d9deef;--pri:#3340d6;color-scheme:light}
+[data-t=dark]{--bg:#0d1022;--card:#171b33;--ink:#eef0ff;--mut:#a3a9c8;--line:#2b3155;--pri:#7f8bff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}body{font:15px/1.6 'Be Vietnam Pro',system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.w{max-width:1040px;margin:auto;padding:0 18px}
+header .w{display:flex;justify-content:space-between;align-items:center;padding-block:16px}
+.logo{font-weight:800;font-size:19px}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px}
+button{cursor:pointer;font-weight:500}.go{background:var(--pri);border-color:var(--pri);color:#fff}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+h1{font-size:clamp(30px,6vw,54px);line-height:1.15;font-weight:800;letter-spacing:-.02em;max-width:15ch;margin:26px 0 18px}
+#q{width:100%;max-width:520px;padding:15px 18px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:28px 0}
+.tile{text-align:left;color:#fff;border:0;border-radius:20px;padding:20px;min-height:150px;background:var(--c);display:flex;flex-direction:column;justify-content:space-between}
+.tile:hover{filter:brightness(1.1)}.tile b{font-size:19px;display:block}.tile i{font-style:normal;font-size:30px}
+#panel{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:20px;padding:22px;margin:8px 0 30px;scroll-margin:12px}
+#panel[hidden]{display:none}.row{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0;align-items:end}
+label{display:grid;gap:4px;font-size:13px;color:var(--mut);flex:1;min-width:150px}label>*{color:var(--ink);font-size:15px;width:100%}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:30px;text-align:center}.drop.on{border-color:var(--c)}
+.big{font-size:34px;font-weight:800}table{width:100%;border-collapse:collapse}td{padding:7px 0;border-bottom:1px solid var(--line)}td+td{text-align:right}
+canvas,.prev{max-width:100%;border-radius:12px}.prev{max-height:340px;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0/20px 20px}
+footer{color:var(--mut);font-size:13px;padding-bottom:30px}
+body{background:radial-gradient(900px 420px at 85% -80px,#7f8bff38,transparent),var(--bg);min-height:100vh}
+.tile{box-shadow:0 10px 24px -14px var(--c);background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 72%,#000));transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}.tile i{background:#ffffff26;border-radius:14px;width:52px;height:52px;display:grid;place-items:center;margin-bottom:14px}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:start}[hidden]{display:none!important}
+#panel{box-shadow:0 20px 50px -30px #141a3366}.big{color:var(--pri);font-variant-numeric:tabular-nums}td{font-variant-numeric:tabular-nums}
+input[type=color]{height:48px;padding:5px}input[type=file]{max-width:100%}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="w"><span class="logo">🧰 Đồ Nghề Số</span><button id="theme" aria-label="Đổi giao diện sáng tối">🌓</button></div></header>
+<main class="w">
+<h1>Việc lặt vặt trên máy, làm xong ngay tại đây</h1>
+<input id="q" type="search" placeholder="Tìm công cụ: pdf, ảnh, lương, bmi…" aria-label="Tìm công cụ">
+<div id="grid"></div>
+<section id="panel" hidden aria-live="polite"></section>
+</main>
+<footer class="w">Miễn phí, không cần đăng nhập. Tệp của bạn được xử lý trên máy, không tải lên máy chủ.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),vnd=n=>Math.round(n).toLocaleString('vi-VN')+' đ';
+const field=(t,h)=>`<label>${t}${h}</label>`;
+const num=(id,v)=>`<input id="${id}" type="number" min="0" value="${v}">`;
+const sel=(id,a)=>`<select id="${id}">${a.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select>`;
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}
+const say=h=>$('#out').innerHTML=h;
+const drop=acc=>`<div class="drop" id="drop"><p>Kéo thả tệp vào đây hoặc</p><input type="file" id="file" accept="${acc}"></div>`;
+function onFile(fn){const d=$('#drop'),out=$('#out');let last,busy=0;
+const run=async f=>{if(!f)return;last=f;const id=++busy,live=()=>id===busy&&out.isConnected;say('Đang xử lý '+f.name.replace(/</g,'&lt;')+'…');
+try{const res=await fn(f);if(!live())return;typeof res==='string'?say(res):result(...res)}catch(e){console.error(e);if(live())say('Không xử lý được tệp này. Hãy kiểm tra định dạng, mạng rồi thử lại.')}};
+$('#file').onchange=e=>{run(e.target.files[0]);e.target.value=''};$('#panel').onchange=e=>{if(e.target.id!=='file')run(last)};
+d.ondragover=e=>{e.preventDefault();d.classList.add('on')};d.ondragleave=()=>d.classList.remove('on');
+d.ondrop=e=>{e.preventDefault();d.classList.remove('on');run(e.dataTransfer.files[0])}}
+function result(blob,name,note){say(`<p>${note}</p>${blob.type.startsWith('image')?`<img class="prev" alt="Kết quả" src="${URL.createObjectURL(blob)}">`:''}<p><button class="go" id="dl">Tải ${name}</button></p>`);$('#dl').onclick=()=>save(blob,name)}
+const base=f=>f.name.replace(/\.[^.]+$/,'');
+
+const tools=[
+{n:'PDF sang Word',d:'Lấy chữ trong PDF ra tệp .docx',i:'📄',c:'#c93a32',h:drop('.pdf'),init(){onFile(async f=>{
+ pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,esc=s=>s.replace(/[\x00-\x08\x0B-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+ let body='',found=false;
+ for(let p=1;p<=pdf.numPages;p++){const items=(await(await pdf.getPage(p)).getTextContent()).items;let line='',y=null;
+  const flush=()=>{if(line.trim()){found=true;body+=`<w:p><w:r><w:t xml:space="preserve">${esc(line)}</w:t></w:r></w:p>`}line=''};
+  for(const t of items){if(y!==null&&Math.abs(t.transform[5]-y)>3)flush();y=t.transform[5];line+=t.str}
+  flush();if(p<pdf.numPages)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>'}
+ if(!found)return('PDF này là ảnh chụp/scan, không có chữ để lấy ra (cần OCR).');
+ const z=new JSZip(),x='<?xml version="1.0" encoding="UTF-8"?>';
+ z.file('[Content_Types].xml',x+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels',x+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/document.xml',x+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>`);
+ return[await z.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),base(f)+'.docx',`Đã chuyển ${pdf.numPages} trang (chỉ giữ chữ, không giữ bố cục và hình).`]})}},
+{n:'Nén và đổi định dạng ảnh',d:'JPG, PNG, WebP, đổi kích thước',i:'🖼️',c:'#b85a00',h:`<div class="row">${field('Định dạng',sel('fmt',[['jpeg','JPG'],['webp','WebP'],['png','PNG']]))}${field('Chất lượng % (JPG, WebP)',num('ql',75))}${field('Rộng tối đa (px)',num('mw',1920))}</div>`+drop('image/*'),init(){onFile(async f=>{
+ const im=await createImageBitmap(f),k=Math.min(1,(+$('#mw').value||im.width)/im.width),c=document.createElement('canvas'),t=$('#fmt').value;
+ c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');
+ if(t==='jpeg'){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);
+ const b=await new Promise(ok=>c.toBlob(ok,'image/'+t,Math.min(100,Math.max(1,+$('#ql').value||75))/100));return[b,`${base(f)}-moi.${b.type.split('/')[1]}`,`${(f.size/1024).toFixed(0)} KB → ${(b.size/1024).toFixed(0)} KB${b.size>f.size?' (lớn hơn bản gốc, hãy giảm chất lượng hoặc chiều rộng)':''}`]})}},
+{n:'Tách nền ảnh',d:'Xoá phông bằng AI, ra PNG trong suốt',i:'✂️',c:'#8a35b5',h:'<p>Lần đầu sẽ tải mô hình AI (vài chục MB) nên hơi lâu.</p>'+drop('image/*'),init(){onFile(async f=>{
+ const m=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');
+ return[await m.removeBackground(f),base(f)+'-tach-nen.png','Đã tách nền.']})}},
+{n:'Tạo mã QR',d:'Link, Wi-Fi, chữ, điện thoại',i:'🔳',c:'#1c2550',h:`<div class="row">${field('Loại',sel('qt',[['url','Đường link / chữ'],['wifi','Wi-Fi'],['tel:','Số điện thoại'],['mailto:','Email']]))}${field('Nội dung (hoặc tên Wi-Fi)','<input id="qv" value="https://example.com">')}${field('Mật khẩu Wi-Fi','<input id="qp">')}${field('Màu mã (nên chọn màu đậm)','<input id="qc" type="color" value="#141a33">')}</div>`,init(){const draw=()=>{
+ const t=$('#qt').value,v=$('#qv').value.trim();$('#qp').parentNode.hidden=t!=='wifi';if(!v)return say('Nhập nội dung để tạo mã.');const e=s=>s.replace(/([\\;,:"])/g,'\\$1'),data=t==='wifi'?`WIFI:T:${$('#qp').value?'WPA':'nopass'};S:${e(v)};P:${e($('#qp').value)};;`:t==='url'?v:t+v;
+ try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'M');q.addData(data);q.make();
+ const n=q.getModuleCount(),s=10,c=document.createElement('canvas');c.width=c.height=(n+8)*s;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.width);g.fillStyle=$('#qc').value;
+ for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect((k+4)*s,(r+4)*s,s,s);
+ c.style.width='260px';say('');const h=$('#qc').value,lum=[1,3,5].reduce((a,i,k)=>a+parseInt(h.slice(i,i+2),16)*[.3,.59,.11][k],0);if(lum>140)say('<p>Màu này nhạt, máy có thể khó quét. Hãy chọn màu đậm hơn.</p>');$('#out').append(c);const b=document.createElement('button');b.className='go';b.textContent='Tải mã QR';b.style.display='block';b.onclick=()=>c.toBlob(x=>save(x,'ma-qr.png'));$('#out').append(b)}catch(e){say(window.qrcode?'Nội dung quá dài, hãy rút ngắn lại.':'Chưa tải được thư viện QR. Kiểm tra mạng rồi tải lại trang.')}};
+ $('#panel').oninput=draw;draw()}},
+{n:'Lương Gross ra Net, thuế TNCN',d:'Biểu thuế 5 bậc năm 2026',i:'💰',c:'#0b7a55',h:`<div class="row">${field('Lương gross / tháng (đ)','<input id="g" class="money" inputmode="numeric" value="30.000.000" placeholder="">')}${field('Lương đóng bảo hiểm (đ)','<input id="ib" class="money" inputmode="numeric" value="" placeholder="Bằng lương gross">')}${field('Người phụ thuộc',num('np',0))}${field('Vùng lương',sel('v',[[5310000,'Vùng I'],[4730000,'Vùng II'],[4140000,'Vùng III'],[3700000,'Vùng IV']]))}</div>`,init(){const calc=()=>{
+ const read=i=>+$(i).value.replace(/\D/g,''),g=read('#g'),ib=read('#ib')||g,a=Math.min(ib,50600000),xh=a*.08,yt=a*.015,un=Math.min(ib,20*$('#v').value)*.01,bh=xh+yt+un,np=Math.max(0,Math.floor(+$('#np').value||0)),tn=Math.max(0,g-bh-15500000-6200000*np);
+ let tax=0,lo=0;for(const[hi,r]of[[1e7,.05],[3e7,.1],[6e7,.2],[1e8,.3],[Infinity,.35]]){tax+=Math.max(0,Math.min(tn,hi)-lo)*r;lo=hi}
+ say(`<p>Thực nhận mỗi tháng</p><p class="big">${vnd(g-bh-tax)}</p><table>${[['Lương gross',g],['BHXH (8%)',xh],['BHYT (1,5%)',yt],['BHTN (1%)',un],['Giảm trừ gia cảnh',15500000+6200000*np],['Thu nhập tính thuế',tn],['Thuế TNCN',tax]].map(x=>`<tr><td>${x[0]}<td>${vnd(x[1])}`).join('')}</table><p><small>Ước tính cho cá nhân cư trú, chưa tính phụ cấp miễn thuế và các khoản giảm trừ khác. Mức trần bảo hiểm áp dụng từ 1/7/2026.</small></p>`)};$('#panel').oninput=e=>{if(e.target.classList.contains('money')){const d=e.target.value.replace(/\D/g,'').slice(0,12);e.target.value=d?(+d).toLocaleString('vi-VN'):''}calc()};calc()}},
+{n:'Tính BMI',d:'Theo ngưỡng cho người châu Á',i:'⚖️',c:'#1565b0',h:`<div class="row">${field('Chiều cao (cm)',num('cm',168))}${field('Cân nặng (kg)',num('kg',60))}</div>`,init(){const calc=()=>{
+ const m=$('#cm').value/100,b=$('#kg').value/m/m;if(!(b>0&&isFinite(b)))return say('Nhập chiều cao và cân nặng.');const r=+b.toFixed(1);
+ say(`<p class="big">${r}</p><p>${r<18.5?'Thiếu cân':r<23?'Bình thường':r<25?'Thừa cân':'Béo phì'}. Cân nặng trong mức bình thường với chiều cao này: ${(18.5*m*m).toFixed(1)} đến ${(22.9*m*m).toFixed(1)} kg. BMI chỉ để tham khảo, áp dụng cho người trưởng thành.</p>`)};$('#panel').oninput=calc;calc()}}
+];
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+function show(t){const p=$('#panel');p.oninput=null;p.hidden=false;p.style.setProperty('--c',t.c);p.onchange=null;p.innerHTML=`<div class="head"><h2>${t.i} ${t.n}</h2><button id="x">Đóng</button></div>${t.h}<div id="out"></div>`;t.init();$('#x').onclick=()=>location.hash='';p.scrollIntoView({behavior:'smooth'})}
+function grid(){const k=plain($('#q').value);$('#grid').innerHTML='';const list=tools.filter(t=>plain(t.n+' '+t.d).includes(k));
+for(const t of list){const b=document.createElement('button');b.className='tile';b.style.setProperty('--c',t.c);b.innerHTML=`<i>${t.i}</i><span><b>${t.n}</b>${t.d}</span>`;b.onclick=()=>location.hash===`#cc${tools.indexOf(t)}`?show(t):location.hash=`cc${tools.indexOf(t)}`;$('#grid').append(b)}
+if(!list.length)$('#grid').textContent='Chưa có công cụ này. Thử từ khoá khác.'}
+$('#q').oninput=grid;grid();
+$('#q').onkeydown=e=>{if(e.key==='Enter')$('#grid button')?.click()};
+const route=()=>{const t=tools[location.hash.slice(3)];t?show(t):($('#panel').hidden=true,$('#panel').innerHTML='')};onhashchange=route;route();
+ondragover=ondrop=e=>e.preventDefault();
+const root=document.documentElement;let saved;try{saved=localStorage.getItem('t')}catch{}
+if(saved?saved==='dark':matchMedia('(prefers-color-scheme:dark)').matches)root.dataset.t='dark';
+$('#theme').onclick=()=>{root.dataset.t=root.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('t',root.dataset.t)}catch{}};
+</script>
+</body>
+</html>
