@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧰</text></svg>">
+<meta name="description" content="Công cụ trực tuyến miễn phí: PDF sang Word, nén ảnh, mã QR, tính lương, lãi vay, BMI.">
 <title>Đồ Nghề Số: công cụ trực tuyến miễn phí</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +45,7 @@ canvas,.prev{max-width:100%;border-radius:12px;margin:auto}.prev{max-height:320p
 input[type=color]{height:48px;padding:5px}
 footer{color:var(--mut);font-size:13px;padding-bottom:30px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+footer a{color:inherit}footer p,article p{margin:8px 0}a.tile{text-decoration:none;color:inherit}article{max-width:720px;margin:20px auto}body.one #chips,body.one #grid,body.one .find,body.one #x{display:none}body.one.lock{overflow:auto}body.one #panel{position:static;transform:none;width:auto;max-width:720px;max-height:none;margin:16px auto;box-shadow:none;border-radius:20px}
 </style>
 </head>
 <body>
@@ -52,7 +54,7 @@ footer{color:var(--mut);font-size:13px;padding-bottom:30px}
 <div class="find"><input id="q" type="search" placeholder="Tìm: pdf, ảnh, lương, vay…" aria-label="Tìm công cụ">
 <label class="pick" style="display:block;min-width:0;color:#241500">Chọn ảnh hoặc PDF<input id="any" type="file" accept=".pdf,image/*" hidden></label></div></div></header>
 <main class="w"><nav id="chips" aria-label="Nhóm công cụ"></nav><div id="grid"></div><section id="panel" role="dialog" aria-modal="true" hidden></section></main>
-<footer class="w">Miễn phí, không cần đăng nhập. Tệp của bạn được xử lý trên máy, không tải lên máy chủ.</footer>
+<footer class="w"><p><a href="pdf-sang-word.html">PDF sang Word</a> | <a href="nen-anh.html">Nén và đổi định dạng ảnh</a> | <a href="tach-nen.html">Tách nền ảnh</a> | <a href="tao-ma-qr.html">Tạo mã QR</a> | <a href="tinh-luong-net.html">Tính lương Gross ra Net</a> | <a href="tinh-bmi.html">Tính BMI</a> | <a href="tinh-lai-vay.html">Tính lãi vay</a> | <a href="tao-mat-khau.html">Tạo mật khẩu mạnh</a> | <a href="dem-chu.html">Đếm chữ</a></p><p><a href="index.html">Trang chủ</a> | <a href="gioi-thieu.html">Giới thiệu</a> | <a href="lien-he.html">Liên hệ</a> | <a href="chinh-sach-bao-mat.html">Chính sách quyền riêng tư</a> | <a href="dieu-khoan.html">Điều khoản sử dụng</a></p><p>Tệp và dữ liệu bạn nhập được xử lý trên máy của bạn.</p></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -127,16 +129,17 @@ const cats=['Tệp','Ảnh','Ảnh','Tiện ích','Tính toán','Tính toán','T
 tools.forEach((t,k)=>{t.i=`<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg></span>`;t.g=cats[k]});
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
 function show(t){const p=$('#panel');p.oninput=null;p.hidden=false;document.body.classList.add('lock');p.style.setProperty('--c',t.c);p.onchange=null;p.innerHTML=`<div class="head"><h2>${t.i} ${t.n}</h2><button id="x">Đóng</button></div>${t.h}<div id="out"></div>`;t.init();$('#x').onclick=()=>location.hash='';p.scrollTop=0}
+const FILES=['pdf-sang-word.html', 'nen-anh.html', 'tach-nen.html', 'tao-ma-qr.html', 'tinh-luong-net.html', 'tinh-bmi.html', 'tinh-lai-vay.html', 'tao-mat-khau.html', 'dem-chu.html'];
 let cat='Tất cả';
 function chips(){$('#chips').innerHTML='';for(const c of ['Tất cả','Tệp','Ảnh','Tính toán','Tiện ích']){const b=document.createElement('button');b.textContent=c;if(c===cat)b.className='on';b.onclick=()=>{cat=c;chips();grid()};$('#chips').append(b)}}
 function grid(){const k=plain($('#q').value);$('#grid').innerHTML='';const list=tools.filter(t=>(cat==='Tất cả'||t.g===cat)&&plain(t.n+' '+t.d).includes(k));
-for(const t of list){const b=document.createElement('button');b.className='tile';b.style.setProperty('--c',t.c);b.innerHTML=`${t.i}<span><b>${t.n}</b><small>${t.d}</small></span>`;b.onclick=()=>location.hash===`#cc${tools.indexOf(t)}`?show(t):location.hash=`cc${tools.indexOf(t)}`;$('#grid').append(b)}
+for(const t of list){const b=document.createElement('a');b.className='tile';b.href=FILES[tools.indexOf(t)];b.style.setProperty('--c',t.c);b.innerHTML=`${t.i}<span><b>${t.n}</b><small>${t.d}</small></span>`;$('#grid').append(b)}
 if(!list.length)$('#grid').textContent='Chưa có công cụ này. Thử từ khoá khác.'}
 $('#q').oninput=grid;chips();grid();
 $('#q').onkeydown=e=>{if(e.key==='Enter')$('#grid button')?.click()};
-const route=()=>{const t=tools[location.hash.slice(3)];t?show(t):($('#panel').hidden=true,document.body.classList.remove('lock'),$('#panel').innerHTML='')};onhashchange=route;route();
+const route=()=>{const t=tools[location.hash.slice(3)];t?show(t):($('#panel').hidden=true,document.body.classList.remove('lock'),$('#panel').innerHTML='')};if(window.PAGE===undefined){onhashchange=route;route()}else show(tools[PAGE]);
 ondragover=ondrop=e=>e.preventDefault();
-onkeydown=e=>{if(e.key==='Escape'&&!$('#panel').hidden)location.hash=''};
+onkeydown=e=>{if(e.key==='Escape'&&!$('#panel').hidden&&window.PAGE===undefined)location.hash=''};
 $('#any').onchange=e=>{const f=e.target.files[0];if(!f)return;const k=/pdf$/i.test(f.name)?0:1;history.replaceState(null,'','#cc'+k);show(tools[k]);
 const d=new DataTransfer();d.items.add(f);$('#file').files=d.files;$('#file').onchange({target:$('#file')});e.target.value=''};
 const root=document.documentElement;let saved;try{saved=localStorage.getItem('t')}catch{}
