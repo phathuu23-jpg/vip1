@@ -176,5 +176,6 @@ const root=document.documentElement;let saved;try{saved=localStorage.getItem('t'
 if(saved?saved==='dark':matchMedia('(prefers-color-scheme:dark)').matches)root.dataset.t='dark';
 $('#theme').onclick=()=>{root.dataset.t=root.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('t',root.dataset.t)}catch{}};
 </script>
+<script src="nang-cap.js?v=2"></script>
 </body>
 </html>
