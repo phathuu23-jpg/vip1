@@ -110,10 +110,3 @@ $('#out').insertAdjacentHTML('beforeend',`<div style="text-align:left;margin-top
 $('#panel').oninput=$('#panel').onchange=()=>{calc();advise()};advise()};
 
 window.PAGE===undefined?(chips(),grid(),route()):show(tools[PAGE]);
-
-// 9. PDF sang Word: dùng bộ chuyển đổi mới (chuyen-doi.js), thêm lưới công cụ ở trang chủ
-if(window.CD){
-Object.assign(tools[0],{d:'Ra tệp .docx sửa được, có OCR cho bản scan',h:'<div id="cvm"></div>',init(){CD.mount($('#cvm'),'pdf-word')}});
-if(document.getElementById('cvgrid'))CD.grid(document.getElementById('cvgrid'));
-window.PAGE===undefined?(grid(),route()):PAGE===0&&show(tools[0]);
-}
