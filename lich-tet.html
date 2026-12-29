@@ -16,7 +16,8 @@ td button{width:100%;height:100%;background:none;padding:3px 5px;color:inherit;d
 td strong{font-size:22px}td i{align-self:flex-end;font-style:normal;font-size:12px}td small{font-size:10px;line-height:1.2;text-align:center;align-self:center;overflow-wrap:anywhere}
 .we strong,.ev small{color:#d5101f}.off button{background:linear-gradient(145deg,#ff3b30,#c4007a);color:#fff}.off strong,.off small{color:#fff}.hd i:after{content:" ●";color:#1b9c4a}.now{outline:3px solid #1565d8;outline-offset:-3px}.sel{box-shadow:inset 0 0 0 4px #ffb300}
 .note{padding:10px 14px;font-size:13px}
-</style></head><body>
+</style><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6351562966547292" crossorigin="anonymous"></script>
+</head><body>
 <header><a href="index.html">Về trang chủ</a><h1>Chúc mừng năm mới Đinh Mùi</h1><svg id="art" viewBox="0 0 700 400" role="img" aria-label="Dê đứng trên số 2027 giữa các hộp quà"></svg><div id="cd"></div></header>
 <main>
 <section><div class="bar"><button id="pd">‹ Hôm trước</button><button id="td">Hôm nay</button><button id="nd">Hôm sau ›</button></div><div class="two" id="day" aria-live="polite"></div><div id="info"></div></section>
@@ -88,4 +89,5 @@ $('art').innerHTML=`<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color=
 function tick(){const s=Math.floor((Date.parse('2027-02-06T00:00:00+07:00')-Date.now())/1000);
  $('cd').innerHTML=s>0?[[s/86400,'ngày'],[s/3600%24,'giờ'],[s/60%60,'phút'],[s%60,'giây']].map(x=>`<b>${Math.floor(x[0])}<small>${x[1]}</small></b>`).join(''):'<b>Tết đến rồi!</b>'}
 tick();setInterval(tick,1000);
-</script></body></html>
+</script><script src="banner.js"></script>
+</body></html>

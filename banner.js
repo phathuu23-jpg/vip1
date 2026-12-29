@@ -39,3 +39,13 @@ if(theme){theme.style.cssText='background:#ffffff22;border:0;color:#fff';b.query
 if(pick)b.querySelector('.dn-row').append(pick);
 if(old){old.querySelector('.top')?.remove();if(home)old.remove()}
 })();
+
+/* Đo lường quảng cáo: dán mã GA4 (G-XXXXXXXXXX) vào GA. Để trống thì không tải gì. */
+(()=>{const GA='';if(!GA)return;
+window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};gtag('js',new Date());gtag('config',GA);
+document.head.append(Object.assign(document.createElement('script'),{async:true,src:'https://www.googletagmanager.com/gtag/js?id='+GA}));
+const tool=location.pathname.split('/').pop().replace('.html','')||'index';
+const ev=n=>gtag('event',n,{cong_cu:tool});
+addEventListener('click',e=>{if(e.target.closest?.('a[download]'))ev('tai_ve')},true);
+addEventListener('change',e=>{if(e.target.type==='file'&&e.target.files.length)ev('chon_tep')},true);
+})();
